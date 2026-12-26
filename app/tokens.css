@@ -1,0 +1,66 @@
+/* Every colour, size and curve in the app comes from here. */
+:root {
+  /* surfaces: near-black, stepping up through dark teal */
+  --bg: #070b0c;
+  --bg-top: #0c1619;
+  --surface-1: #0f1719;
+  --surface-2: #172226;
+  --surface-3: #22333a;
+  --line: #1e2b2f;
+  --line-strong: #60777d;
+
+  /* text */
+  --text: #f2f5f4;
+  --text-2: #b8c7c9;
+  --text-3: #a0b2b5;
+
+  /* meaning */
+  --gold: #f0c768;
+  --gold-ink: #1a1002;
+  --danger: #ffb796;
+  --danger-surface: #2b1810;
+  --live: #ff8a6b;
+
+  /* washes, mixed only from the brand colours */
+  --warm: color-mix(in srgb, var(--gold) 17%, transparent);
+  --rise: linear-gradient(180deg, var(--surface-2), var(--surface-1));
+
+  /* the current player, set on the app root; --c is any player, set where it's used */
+  --me: var(--gold);
+
+  /* type */
+  --font: "Alexandria Variable", system-ui, sans-serif;
+  --font-logo: "Unbounded Variable", sans-serif;
+  --t-label: 500 13px/1.35 var(--font);
+  --t-small: 400 13.5px/1.45 var(--font);
+  --t-body: 400 15px/1.5 var(--font);
+  --t-strong: 600 15px/1.3 var(--font);
+  --t-heading: 600 17px/1.3 var(--font);
+  --t-title: 700 40px/1.05 var(--font);
+  --t-subtitle: 650 21px/1.2 var(--font);
+  --t-odds: 600 16px/1.2 var(--font);
+  --t-score: 700 36px/1 var(--font);
+  --t-figure: 650 24px/1.15 var(--font);
+  --t-giant: 750 70px/.8 var(--font);
+
+  /* spacing, in steps of four */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px;
+
+  /* corners: small controls, controls, cards, floating bars */
+  --r1: 6px; --r2: 10px; --r3: 16px; --r4: 22px;
+
+  /* depth */
+  --shadow-float: 0 1px 0 rgb(255 255 255 / .05) inset, 0 12px 28px rgb(0 0 0 / .5);
+
+  /* motion */
+  --fast: 140ms;
+  --slow: 320ms;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+
+  /* fixed bars, so pages can leave exactly enough room */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --nav: 58px;
+  --slipbar: 60px;
+  --dock-gap: 10px;
+}
