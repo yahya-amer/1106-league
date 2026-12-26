@@ -4,7 +4,7 @@ import type { GameState } from "@/lib/types";
 import Login from "./Login";
 import Matches from "./Matches";
 import Table from "./Table";
-import { Emblem, Logo, PAINT, call, ordinal, pts } from "./shared";
+import { Logo, PAINT, call, ordinal, pts } from "./shared";
 import { Button, Fault, Icon, Notice, Skeleton } from "./ui";
 
 type Guest = { me: null; claimed: string[]; code: boolean };
@@ -89,7 +89,7 @@ export default function Game() {
   return (
     <div className="app" style={{ "--me": PAINT[state.me].bg } as React.CSSProperties}>
       <header className="top"><div>
-        <span className="mark"><Emblem size={34} /><Logo table={state.table} /><span>League</span></span>
+        <span className="mark"><Logo table={state.table} /><span>League</span></span>
         <button className="me" onClick={() => go("Table")} aria-label={`${state.me}, ${ordinal(rank)} with ${pts(mine.points)}. Open the table`}>
           <small>{state.me} · {ordinal(rank)}</small><b>{pts(mine.points)}</b>
         </button>

@@ -1,7 +1,7 @@
 "use client";
 import { BANKER, POINTS } from "@/lib/config";
 import type { GameState } from "@/lib/types";
-import { Emblem, call, num, paint } from "./shared";
+import { call, num, paint } from "./shared";
 import { Button, Icon } from "./ui";
 
 export default function Table({ state, onOut }: { state: GameState; onOut: () => void }) {
@@ -22,7 +22,7 @@ export default function Table({ state, onOut }: { state: GameState; onOut: () =>
               <span className="place"><span className="sr">{tied ? "Joint position " : "Position "}</span>{tied && <i aria-hidden="true">=</i>}{rank}</span>
               <div>
                 <h2>{p.name}{p.name === state.me && <small>You</small>}</h2>
-                {p.name === holder && <p className="crown"><Emblem size={22} />Holds the peacock</p>}
+                {p.name === holder && <p className="crown"><Icon name="feather" size={18} />Top of the table</p>}
               </div>
               <b className="points">{num(p.points)}<small>pts</small></b>
               <dl>
@@ -34,7 +34,7 @@ export default function Table({ state, onOut }: { state: GameState; onOut: () =>
           );
         })}
       </ol>
-      {!holder && <p className="note">First place is level, so nobody holds the peacock yet.</p>}
+      {!holder && <p className="note">First place is level, so nobody is top yet.</p>}
 
       {scores && (
         <section className="week">

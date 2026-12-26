@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { PLAYERS } from "@/lib/config";
-import { Emblem, Logo, call, paint } from "./shared";
+import { Logo, call, paint } from "./shared";
 import { Button, Field, Icon } from "./ui";
 
 const EVEN = PLAYERS.map((name) => ({ name, points: 0 }));
@@ -32,7 +32,7 @@ export default function Login({ claimed, code, onDone }: { claimed: string[]; co
   if (name === null) {
     return (
       <main className="welcome">
-        <Emblem size={132} label="The 1106 League crest: a peacock embroidered in gold thread" />
+        <div className="hero"><img src="/peacock.webp" alt="A peacock embroidered in gold thread on black velvet" width={760} height={1317} /></div>
         <h1><Logo table={EVEN} /><span>League</span></h1>
         <p>Predict the scores. Beat the family.</p>
         <h2 id="seat">Who's playing?</h2>
@@ -46,7 +46,7 @@ export default function Login({ claimed, code, onDone }: { claimed: string[]; co
   }
   return (
     <main className="signin" style={paint(name)}>
-      <div className="signin-bar"><span className="mark"><Emblem size={34} /><Logo table={EVEN} /><span>League</span></span><Button look="quiet" onClick={back}>Not {name}?</Button></div>
+      <div className="signin-bar"><span className="mark"><Logo table={EVEN} /><span>League</span></span><Button look="quiet" onClick={back}>Not {name}?</Button></div>
       <h1>{isNew ? "Welcome," : "Welcome back,"}<b>{name}</b></h1>
       <form onSubmit={submit}>
         {isNew && code && (

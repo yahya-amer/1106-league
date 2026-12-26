@@ -17,9 +17,6 @@ h2 { font: var(--t-heading); letter-spacing: -.01em; }
 .icon * { vector-effect: non-scaling-stroke; }
 .logo { font-family: var(--font-logo); }
 
-/* the crest: the peacock's head and breast, on its own black velvet, rimmed in gold */
-.emblem { flex: none; display: inline-block; border-radius: 50%; background: #000 url(/peacock.webp) 46% 4% / 205% auto no-repeat; box-shadow: inset 0 0 0 1.5px var(--gold); }
-
 /* ---------- shared pieces ---------- */
 a.btn { display: grid; place-items: center; text-decoration: none; }
 .btn { min-height: 52px; padding: 0 var(--s5); border-radius: var(--r2); font: var(--t-strong); }
@@ -81,14 +78,17 @@ nav button[aria-current]::before { content: ""; position: absolute; top: -1px; l
 nav button:focus-visible { outline-offset: -4px; }
 
 /* ---------- welcome and sign in ---------- */
-.welcome { min-height: 100dvh; max-width: 440px; margin: auto; padding: calc(var(--s10) + var(--safe-top)) var(--s5) calc(var(--s6) + var(--safe-bottom)); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-.welcome h1 { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s6); font: 500 22px/1 var(--font-logo); letter-spacing: 0; }
+.welcome { height: 100dvh; min-height: 640px; max-width: 440px; margin: auto; padding: calc(var(--s4) + var(--safe-top)) var(--s4) calc(var(--s5) + var(--safe-bottom)); display: flex; flex-direction: column; align-items: center; text-align: center; }
+/* the peacock keeps its own black velvet, framed like a picture, so the gold never touches the purple */
+.hero { flex: 1; min-height: 0; align-self: stretch; display: grid; place-items: center; padding: var(--s4); border-radius: var(--r3); background: #000; overflow: hidden; }
+.hero img { height: 100%; width: auto; max-width: 100%; object-fit: contain; clip-path: inset(2.5% 0 0); animation: page 600ms ease-out; }
+.welcome h1 { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s5); font: 500 22px/1 var(--font-logo); letter-spacing: 0; }
 .welcome .logo { width: 150px; }
-.welcome > p { margin-top: var(--s3); color: var(--text-2); }
-.welcome h2 { align-self: stretch; margin: var(--s10) 0 var(--s3); text-align: left; font: var(--t-label); text-transform: uppercase; letter-spacing: .08em; color: var(--text-3); }
-.seats { align-self: stretch; display: grid; gap: var(--s2); }
-.seats button { display: flex; align-items: center; gap: var(--s3); min-height: 64px; padding: 0 var(--s4) 0 var(--s3); border-radius: var(--r3); background: var(--panel); border: 1px solid var(--line); font: 600 18px/1 var(--font); text-align: left; }
-.seats i { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--c); color: var(--ink); font: 700 17px/1 var(--font); }
+.welcome > p { margin-top: var(--s2); color: var(--text-2); }
+.welcome h2 { align-self: stretch; margin: var(--s5) 0 var(--s2); text-align: left; font: var(--t-label); text-transform: uppercase; letter-spacing: .08em; color: var(--text-3); }
+.seats { align-self: stretch; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.seats button { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 0 var(--s2) 0 10px; border-radius: var(--r3); background: var(--panel); border: 1px solid var(--line); font: 600 16px/1 var(--font); text-align: left; }
+.seats i { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--c); color: var(--ink); font: 700 17px/1 var(--font); }
 .seats .icon { margin-left: auto; color: var(--text-3); }
 .seats button:active { transform: scale(.985); }
 @media (hover: hover) { .seats button:hover { border-color: var(--c); } }
@@ -117,7 +117,6 @@ nav button:focus-visible { outline-offset: -4px; }
 .progress > i i { display: block; height: 100%; border-radius: 3px; background: var(--accent); transition: width var(--slow) var(--ease); }
 .summary p { display: flex; align-items: center; gap: var(--s2); margin-top: var(--s3); font: var(--t-small); color: var(--text-3); }
 .summary p.has { color: var(--gold); }
-.summary p.has .icon { fill: currentColor; }
 .summary.scores { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s2); padding: var(--s3); }
 .scores li { padding: var(--s2) 0; border-radius: var(--r1); text-align: center; border-top: 3px solid var(--c); background: var(--raised); }
 .scores span { display: block; font: var(--t-label); color: var(--text-2); }
@@ -136,7 +135,6 @@ nav button:focus-visible { outline-offset: -4px; }
 .banker { display: flex; align-items: center; gap: 5px; height: 34px; padding: 0 var(--s3); border-radius: 17px; border: 1px solid var(--line-strong); font: 500 13px/1 var(--font); color: var(--text-2); }
 .banker:disabled { border-color: var(--line); color: var(--line-strong); }
 .banker[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #201500; font-weight: 650; }
-.banker[aria-pressed="true"] .icon { fill: currentColor; }
 .side { display: flex; align-items: center; gap: var(--s3); min-height: 52px; font: 600 16px/1.2 var(--font); }
 .side > span { flex: 1; min-width: 0; }
 .kit { flex: none; width: 24px; height: 24px; border-radius: 50%; box-shadow: 0 0 0 1.5px rgb(255 255 255 / .16); }
@@ -167,7 +165,7 @@ nav button:focus-visible { outline-offset: -4px; }
 .tips li { position: relative; padding-left: 9px; border-left: 3px solid var(--c); }
 .tips span { display: block; font: var(--t-label); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tips b { display: flex; align-items: center; gap: 3px; font: 650 15px/1.4 var(--font); }
-.tips b .icon { color: var(--gold); fill: currentColor; }
+.tips b .icon { color: var(--gold); }
 .tips em { position: absolute; right: 0; bottom: 1px; font: 700 13px/1 var(--font); font-style: normal; color: var(--text-3); }
 .tips .exact em { color: var(--accent); }
 .tips .margin em { color: var(--info); }

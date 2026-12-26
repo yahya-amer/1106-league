@@ -53,7 +53,7 @@ function Summary({ state, gw, list, banker }: { state: GameState; gw: number; li
     return (
       <div className="summary">
         <div className="progress"><b>{done} of {list.length}</b> predicted<i><i style={{ width: `${(100 * done) / list.length}%` }} /></i></div>
-        <p className={banker ? "has" : undefined}><Icon name="star" size={18} />{banker ? `Banker: ${state.teams[banker.h]} v ${state.teams[banker.a]}` : `No banker yet. Pick one match to score ×${BANKER}.`}</p>
+        <p className={banker ? "has" : undefined}><Icon name="feather" size={18} />{banker ? `Banker: ${state.teams[banker.h]} v ${state.teams[banker.a]}` : `No banker yet. Pick one match to score ×${BANKER}.`}</p>
       </div>
     );
   }
@@ -95,7 +95,7 @@ function Open({ f, state, setTip, setBanker, fixed }: { f: FixtureView; fixed: b
         <time dateTime={f.ko!}>{time(f.ko!)}</time>
         <Tipped f={f} />
         <button className="banker" aria-pressed={!!tip?.banker} disabled={!tip || fixed} onClick={() => setBanker(f.id)}
-          aria-label={`Banker for ${home} v ${away}, scores times ${BANKER}`}><Icon name="star" size={16} />Banker</button>
+          aria-label={`Banker for ${home} v ${away}, scores times ${BANKER}`}><Icon name="feather" size={16} />Banker</button>
       </header>
       <div className="side"><Kit club={f.h} /><span>{home}</span><Stepper team={home} value={tip?.h} set={set("h")} /></div>
       <div className="side"><Kit club={f.a} /><span>{away}</span><Stepper team={away} value={tip?.a} set={set("a")} /></div>
@@ -123,7 +123,7 @@ function Closed({ f, state }: { f: FixtureView; state: GameState }) {
           return (
             <li key={p} style={paint(p)} className={t?.grade ?? "none"}>
               <span>{p === state.me ? "You" : p}</span>
-              <b>{t ? `${t.h}–${t.a}` : "–"}{t?.banker && <Icon name="star" size={13} />}</b>
+              <b>{t ? `${t.h}–${t.a}` : "–"}{t?.banker && <Icon name="feather" size={13} />}</b>
               {t?.pts != null && <em aria-label={pts(t.pts)}>{t.pts}</em>}
             </li>
           );

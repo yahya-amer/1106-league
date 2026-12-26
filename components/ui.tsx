@@ -3,7 +3,7 @@ import { useId, useState } from "react";
 
 const PATHS = {
   matches: <><rect x="3.5" y="5" width="17" height="14" rx="2.5" /><path d="M12 5v14" /><circle cx="12" cy="12" r="2.6" /></>,
-  star: <path d="m12 4.2 2.4 4.9 5.4.8-3.9 3.800.900 5.400-4.800-2.600-4.800 2.600.900-5.400-3.900-3.800 5.400-.800z" />,
+  feather: <><path d="M12 3.500c3.400 2.300 5 5 5 7.600a5 5 0 0 1-10 0c0-2.600 1.600-5.300 5-7.600z" /><circle cx="12" cy="11.400" r="1.700" fill="currentColor" /><path d="M12 16.100V21M9.700 19.600l2.300-1.500 2.300 1.500" /></>,
   table: <><path d="M4 19.500v-6h5v6M9.5 19.500v-14h5v14M15 19.500v-9h5v9" /></>,
   left: <path d="m14.5 6-6 6 6 6" />,
   right: <path d="m9.5 6 6 6-6 6" />,

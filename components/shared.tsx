@@ -58,8 +58,3 @@ export function Logo({ table }: { table: { name: string; points: number }[] }) {
     </svg>
   );
 }
-
-/** The league's crest: the embroidered peacock in a gold-rimmed roundel. */
-export function Emblem({ size = 36, label }: { size?: number; label?: string }) {
-  return <span className="emblem" style={{ width: size, height: size }} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} />;
-}
