@@ -31,8 +31,8 @@ export default function Login({ claimed, code, onDone }: { claimed: string[]; co
 
   if (name === null) {
     return (
-      <main className="welcome">
-        <div className="hero"><img src="/peacock.webp" alt="A peacock embroidered in gold thread on black velvet" width={760} height={1317} /></div>
+      <main className="welcome cloth">
+        <div className="hero"><img src="/peacock-thread.webp" alt="A peacock embroidered in gold thread" width={760} height={1187} /></div>
         <h1><Logo table={EVEN} /><span>League</span></h1>
         <p>Predict the scores. Beat the family.</p>
         <h2 id="seat">Who's playing?</h2>
