@@ -50,7 +50,7 @@ export default function Game() {
 
   const state = data;
   const mine = state.table.find((p) => p.name === state.me)!;
-  const rank = 1 + state.table.filter((p) => p.points > mine.points).length;
+  const rank = 1 + state.table.filter((p) => p.points > mine.points || (p.points === mine.points && p.exact > mine.exact)).length;
 
   // The screen changes at once; the server hears a moment later and answers with the truth.
   const change = (fn: (s: GameState) => GameState) => { turn.current++; setData((d) => (d && d.me !== null ? fn(d) : d)); };
