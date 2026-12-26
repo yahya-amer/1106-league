@@ -1,32 +1,39 @@
 /* Every colour, size and curve in the app comes from here. */
 :root {
-  /* surfaces: near-black, stepping up through dark teal */
-  --bg: #070b0c;
-  --bg-top: #0c1619;
-  --surface-1: #0f1719;
-  --surface-2: #172226;
-  --surface-3: #22333a;
-  --line: #1e2b2f;
-  --line-strong: #60777d;
+  /* surfaces: deep purple night, with frosted panes that let the light through */
+  --bg: #20052b;
+  --bg-top: #32093f;
+  --sheet: #2d0d3d;
+  --surface-1: rgb(255 255 255 / .07);
+  --surface-2: rgb(255 255 255 / .11);
+  --surface-3: rgb(255 255 255 / .18);
+  --line: rgb(255 255 255 / .1);
+  --line-strong: rgb(255 255 255 / .45);
+  --glass: color-mix(in srgb, var(--bg-top) 62%, transparent);
+  --frost: blur(22px) saturate(1.5);
 
   /* text */
-  --text: #f2f5f4;
-  --text-2: #b8c7c9;
-  --text-3: #a0b2b5;
+  --text: #faf6fc;
+  --text-2: #d3c5dc;
+  --text-3: #b7a5c3;
 
-  /* meaning */
-  --gold: #f0c768;
-  --gold-ink: #1a1002;
-  --danger: #ffb796;
-  --danger-surface: #2b1810;
-  --live: #ff8a6b;
+  /* the three lights: mint for go and win, cyan beside it, pink for live and trouble */
+  --accent: #2df29b;
+  --accent-2: #3fdcf6;
+  --accent-ink: #1b0426;
+  --pink: #ff3f86;
+  --danger: #ff9dbb;
+  --danger-surface: #4d0c30;
+  --live: #ff5c98;
 
-  /* washes, mixed only from the brand colours */
-  --warm: color-mix(in srgb, var(--gold) 17%, transparent);
+  /* washes, mixed only from the lights */
+  --shine: linear-gradient(105deg, var(--accent-2), var(--accent));
+  --glow: 0 0 22px color-mix(in srgb, var(--accent) 38%, transparent);
+  --warm: color-mix(in srgb, var(--pink) 24%, transparent);
   --rise: linear-gradient(180deg, var(--surface-2), var(--surface-1));
 
   /* the current player, set on the app root; --c is any player, set where it's used */
-  --me: var(--gold);
+  --me: var(--accent);
 
   /* type */
   --font: "Alexandria Variable", system-ui, sans-serif;
@@ -50,7 +57,7 @@
   --r1: 6px; --r2: 10px; --r3: 16px; --r4: 22px;
 
   /* depth */
-  --shadow-float: 0 1px 0 rgb(255 255 255 / .05) inset, 0 12px 28px rgb(0 0 0 / .5);
+  --shadow-float: 0 1px 0 rgb(255 255 255 / .05) inset, 0 12px 28px rgb(10 0 16 / .45);
 
   /* motion */
   --fast: 140ms;

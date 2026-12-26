@@ -4,12 +4,12 @@ import { PLAYERS } from "@/lib/config";
 import { BAND, CX, CY, MID, OUT, at, percents, placeLabels } from "./fan";
 
 export const PAINT: Record<string, { bg: string; ink: string }> = {
-  Yahya: { bg: "#3E9DC0", ink: "#03141B" },
-  Youssef: { bg: "#E3A62F", ink: "#1A1002" },
-  Aley: { bg: "#86CFA0", ink: "#04170C" },
-  Ahmed: { bg: "#F6BC9F", ink: "#210E04" },
+  Yahya: { bg: "#45D9F3", ink: "#04202A" },
+  Youssef: { bg: "#FFD24A", ink: "#2A1C00" },
+  Aley: { bg: "#BCA6FF", ink: "#170A3A" },
+  Ahmed: { bg: "#FF9466", ink: "#2E1000" },
 };
-export const GREY = "#77736F";
+export const GREY = "#8C7A96";
 
 export const num = (n: number) => n.toLocaleString("en-GB");
 export const odds = (n: number) => (n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : num(Math.round(n)));
@@ -97,16 +97,16 @@ export function ShareFan({ table }: { table: Shares }) {
         aria-label={parts.map((p) => `${p.name} ${p.share.toFixed(1)}%, ${num(p.points)} free and ${num(p.inPlay)} on open bets`).join(". ")}>
         <defs>
           <radialGradient id={`${id}d`} gradientUnits="userSpaceOnUse" cx={CX} cy={CY} r={OUT}>
-            <stop offset={(MID - BAND / 2) / OUT} stopColor="#070b0c" stopOpacity=".42" /><stop offset=".8" stopColor="#070b0c" stopOpacity="0" />
+            <stop offset={(MID - BAND / 2) / OUT} stopColor="#20052b" stopOpacity=".42" /><stop offset=".8" stopColor="#20052b" stopOpacity="0" />
           </radialGradient>
           <mask id={`${id}t`} maskUnits="userSpaceOnUse" x="0" y="0" width="440" height="196"><path d={ARC} pathLength={1000} fill="none" stroke="#fff" strokeWidth={BAND} strokeDasharray="2.4 10.1" /></mask>
           <mask id={`${id}r`} maskUnits="userSpaceOnUse" x="0" y="0" width="440" height="196"><path className="fan-reveal" d={ARC} pathLength={1000} fill="none" stroke="#fff" strokeWidth={BAND + 2} strokeDasharray="1000 2000" /></mask>
         </defs>
         <g fill="none" strokeWidth={BAND} mask={`url(#${id}r)`}>
-          {sum === 0 && <path d={ARC} stroke="#172226" />}
+          {sum === 0 && <path d={ARC} stroke="rgb(255 255 255 / .11)" />}
           {parts.map((p) => <path key={p.name} d={ARC} pathLength={1000} stroke={PAINT[p.name].bg} opacity=".13" style={slice(p.from, p.free + p.held)} />)}
           {parts.map((p) => <path key={p.name} d={ARC} pathLength={1000} stroke={PAINT[p.name].bg} style={slice(p.from, p.free)} />)}
-          <path d={ARC} pathLength={1000} stroke="#070b0c" strokeDasharray=".8 3.2" opacity=".38" />
+          <path d={ARC} pathLength={1000} stroke="#20052b" strokeDasharray=".8 3.2" opacity=".38" />
           <g mask={`url(#${id}t)`}>{parts.map((p) => <path key={p.name} d={ARC} pathLength={1000} stroke={PAINT[p.name].bg} style={slice(p.from + p.free, p.held)} />)}</g>
           <path d={ARC} pathLength={1000} stroke={`url(#${id}d)`} />
         </g>
