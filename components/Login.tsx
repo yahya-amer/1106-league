@@ -1,11 +1,10 @@
 "use client";
 import { useState } from "react";
 import { PLAYERS } from "@/lib/config";
-import { Logo, PAINT, call } from "./shared";
-import { Button, Field } from "./ui";
+import { Logo, call, paint } from "./shared";
+import { Button, Field, Icon } from "./ui";
 
-const EVEN = PLAYERS.map((name) => ({ name, points: 1, inPlay: 0 }));
-const paint = (p: string) => ({ "--c": PAINT[p].bg, "--ink": PAINT[p].ink }) as React.CSSProperties;
+const EVEN = PLAYERS.map((name) => ({ name, points: 0 }));
 
 export default function Login({ claimed, code, onDone }: { claimed: string[]; code: boolean; onDone: () => void }) {
   const [name, setName] = useState<string | null>(null);
@@ -29,19 +28,17 @@ export default function Login({ claimed, code, onDone }: { claimed: string[]; co
     }
   }
   const back = () => { setName(null); setError(""); setPin(""); };
-  const art = <img src="/peacock.webp" alt="A peacock embroidered in gold thread on black velvet" width={760} height={1317} />;
 
   if (name === null) {
     return (
-      <main className="welcome">
-        <div className="art">{art}</div>
+      <main className="welcome cloth">
+        <div className="hero"><img src="/peacock-thread.webp" alt="A peacock embroidered in gold thread" width={760} height={1187} /></div>
         <h1><Logo table={EVEN} /><span>League</span></h1>
-        <p id="seat">Choose your seat</p>
-        <div className="cards" role="group" aria-labelledby="seat">
-          {PLAYERS.map((p, i) => (
-            <button key={p} className={`card card-${i + 1}`} style={paint(p)} onClick={() => setName(p)}>
-              <span aria-hidden="true">1106</span><strong>{p}</strong>
-            </button>
+        <p>Predict the scores. Beat the family.</p>
+        <h2 id="seat">Who's playing?</h2>
+        <div className="seats" role="group" aria-labelledby="seat">
+          {PLAYERS.map((p) => (
+            <button key={p} style={paint(p)} onClick={() => setName(p)}><i aria-hidden="true">{p[0]}</i>{p}<Icon name="right" size={20} /></button>
           ))}
         </div>
       </main>
@@ -49,11 +46,8 @@ export default function Login({ claimed, code, onDone }: { claimed: string[]; co
   }
   return (
     <main className="signin" style={paint(name)}>
-      <div className="signin-bar"><span className="mark"><Logo table={EVEN} />League</span><Button look="quiet" onClick={back}>Not {name}?</Button></div>
-      <header>
-        <h1>{isNew ? "Welcome," : "Welcome back,"}<b>{name}</b></h1>
-        {art}
-      </header>
+      <div className="signin-bar"><span className="mark"><Logo table={EVEN} /><span>League</span></span><Button look="quiet" onClick={back}>Not {name}?</Button></div>
+      <h1>{isNew ? "Welcome," : "Welcome back,"}<b>{name}</b></h1>
       <form onSubmit={submit}>
         {isNew && code && (
           <Field label="Family code" error={codeError} value={family} required

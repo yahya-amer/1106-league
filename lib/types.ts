@@ -1,5 +1,3 @@
-export type Pick = string; // "1" "X" "2" "1X" "12" "X2" "O2.5" "U2.5" "BY" "BN" "CS2-1"
-
 export type Fixture = {
   id: string; // "ARS-CHE": unique within a season
   gw: number | null;
@@ -22,33 +20,26 @@ export type Season = {
   teamsAt: number;
 };
 
-export type Leg = { fixture: string; pick: Pick; odds: number; ko: string };
-export type Bet = { id: string; user: string; at: number; stake: number; legs: Leg[] };
+/** One player's predicted score for one match. */
+export type Tip = { h: number; a: number };
+export type Grade = "exact" | "margin" | "result" | "miss";
+/** pts and grade stay null until the match has a score. */
+export type TipView = Tip & { banker: boolean; pts: number | null; grade: Grade | null };
 
-export type LegStatus = "open" | "won" | "lost" | "void";
-export type LegView = { fixture: string; status: LegStatus; pick?: Pick; odds?: number };
-export type BetView = {
-  id: string;
-  user: string;
-  at: number;
-  stake: number;
-  legs: LegView[];
-  status: LegStatus;
-  payout: number;
-  odds: number | null; // null while someone else's picks are still hidden
-  canUndo: boolean;
+export type FixtureView = Fixture & {
+  open: boolean; // can still be predicted
+  tips: Record<string, TipView>; // yours always, the others' once the match kicks off
+  tipped: string[]; // who has predicted, without saying what
 };
 
 export type Standing = {
   name: string;
   points: number;
-  inPlay: number;
-  won: number;
-  settled: number;
-  profit: number;
+  exact: number; // exact scores
+  right: number; // right results, exact ones included
+  played: number; // finished matches they predicted
+  weeksWon: number;
 };
-
-export type FixtureView = Fixture & { odds?: Record<Pick, number> };
 
 export type GameState = {
   me: string;
@@ -57,8 +48,7 @@ export type GameState = {
   lastGw: number;
   teams: Record<string, string>;
   fixtures: FixtureView[];
-  bets: BetView[];
   table: Standing[];
-  bookmaker: boolean;
+  weeks: Record<number, Record<string, number>>; // points per gameweek, finished matches only
   scoresAt: number;
 };

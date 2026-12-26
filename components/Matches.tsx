@@ -1,42 +1,43 @@
 "use client";
-import { useId, useState } from "react";
-import { LINES, MAX_SCORE, label } from "@/lib/markets";
-import type { FixtureView, GameState } from "@/lib/types";
+import { useState } from "react";
+import { BANKER, MAX_GOALS, PLAYERS } from "@/lib/config";
+import type { FixtureView, GameState, TipView } from "@/lib/types";
 import { Kit } from "./clubs";
-import { odds } from "./shared";
-import { Button, Empty, Fold, Icon, Status } from "./ui";
+import { paint, pts } from "./shared";
+import { Button, Empty, Icon } from "./ui";
 
-export type Selection = { fixture: string; pick: string };
-type Props = { state: GameState; picks: Selection[]; toggle: (s: Selection) => void };
+type Props = { state: GameState; setTip: (fixture: string, h: number, a: number) => void; setBanker: (fixture: string) => void };
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
-const weekday = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { weekday: "long" });
-const date = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
 const short = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const time = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
-export default function Matches({ state, picks, toggle }: Props) {
+export default function Matches({ state, setTip, setBanker }: Props) {
   const [gw, setGw] = useState(state.gw);
   const list = state.fixtures.filter((f) => f.gw === gw && f.ko).sort((a, b) => a.ko!.localeCompare(b.ko!));
   const days = [...new Set(list.map((f) => day(f.ko!)))];
   const [first, last] = [list[0], list[list.length - 1]].map((f) => (f ? short(f.ko!) : ""));
-  const span = !list.length ? "Dates to be confirmed" : first === last ? first
-    : first.split(" ")[1] === last.split(" ")[1] ? `${first.split(" ")[0]} to ${last}` : `${first} to ${last}`;
+  const span = !list.length ? "Dates to be confirmed" : first === last ? first : `${first} to ${last}`;
+  // One banker a week, and it's stuck once its match has kicked off.
+  const banker = list.find((f) => f.tips[state.me]?.banker);
+  const fixed = !!banker && !banker.open;
   return (
     <main className="wide">
       <div className="weeks">
-        <h1 aria-live="polite"><span className="sr">Gameweek </span>{gw}</h1>
-        <div><strong aria-hidden="true">Gameweek</strong><p>{span}</p></div>
         <button aria-label="Previous gameweek" disabled={gw <= 1} onClick={() => setGw(gw - 1)}><Icon name="left" /></button>
+        <div aria-live="polite"><h1>Gameweek {gw}</h1><p>{span}</p></div>
         <button aria-label="Next gameweek" disabled={gw >= state.lastGw} onClick={() => setGw(gw + 1)}><Icon name="right" /></button>
       </div>
       {gw !== state.gw && <Button look="quiet" className="now" onClick={() => setGw(state.gw)}>Back to gameweek {state.gw}</Button>}
+      {list.length > 0 && <Summary state={state} gw={gw} list={list} banker={banker} />}
       {!list.length && <Empty title="No matches yet" text="Fixtures for this gameweek haven't been scheduled." />}
       {days.map((d) => (
         <section key={`${gw} ${d}`} className="turn">
-          <DayName iso={list.find((f) => day(f.ko!) === d)!.ko!} />
+          <h2 className="day">{d}</h2>
           <div className="matches">
-            {list.filter((f) => day(f.ko!) === d).map((f) => <Match key={f.id} f={f} state={state} picks={picks} toggle={toggle} />)}
+            {list.filter((f) => day(f.ko!) === d).map((f) => f.open
+              ? <Open key={f.id} f={f} state={state} setTip={setTip} setBanker={setBanker} fixed={fixed} />
+              : <Closed key={f.id} f={f} state={state} />)}
           </div>
         </section>
       ))}
@@ -44,90 +45,90 @@ export default function Matches({ state, picks, toggle }: Props) {
   );
 }
 
-function DayName({ iso }: { iso: string }) {
-  return <h2 className="day">{weekday(iso)} <span>{date(iso)}</span></h2>;
-}
-
-type Market = { f: FixtureView; home: string; away: string; picks: Selection[]; toggle: Props["toggle"] };
-function Odds({ m, pick, text }: { m: Market; pick: string; text: string }) {
-  const on = m.picks.some((p) => p.fixture === m.f.id && p.pick === pick);
-  const price = odds(m.f.odds![pick]);
+/** Before the week: how far along you are. After it starts: how everyone is doing. */
+function Summary({ state, gw, list, banker }: { state: GameState; gw: number; list: FixtureView[]; banker?: FixtureView }) {
+  const open = list.filter((f) => f.open), week = state.weeks[gw];
+  const done = list.filter((f) => f.tips[state.me]).length;
+  if (open.length === list.length || !week) {
+    return (
+      <div className="summary">
+        <div className="progress"><b>{done} of {list.length}</b> predicted<i><i style={{ width: `${(100 * done) / list.length}%` }} /></i></div>
+        <p className={banker ? "has" : undefined}><Icon name="feather" size={18} />{banker ? `Banker: ${state.teams[banker.h]} v ${state.teams[banker.a]}` : `No banker yet. Pick one match to score ×${BANKER}.`}</p>
+      </div>
+    );
+  }
+  const best = Math.max(...Object.values(week));
   return (
-    <button className="odds" aria-pressed={on} aria-label={`${label(pick, m.home, m.away)}, odds ${price}`} onClick={() => m.toggle({ fixture: m.f.id, pick })}>
-      <span>{text}</span><b>{price}</b>
-    </button>
+    <ul className="summary scores" aria-label={`Gameweek ${gw} points so far`}>
+      {[...PLAYERS].sort((a, b) => week[b] - week[a]).map((p) => (
+        <li key={p} style={paint(p)} className={week[p] === best && best > 0 ? "best" : undefined}><span>{p}</span><b>{week[p]}</b></li>
+      ))}
+    </ul>
   );
 }
-function Market({ title, m, options }: { title: string; m: Market; options: [string, string][] }) {
+
+function Stepper({ team, value, set }: { team: string; value: number | undefined; set: (n: number) => void }) {
   return (
-    <div className="market" role="group" aria-label={title}>
-      <h3>{title}</h3>
-      <div className="segments" data-n={options.length}>{options.map(([pick, text]) => <Odds key={pick} m={m} pick={pick} text={text} />)}</div>
+    <div className="stepper" role="group" aria-label={`${team} goals`}>
+      <button aria-label={`One fewer for ${team}`} disabled={!value} onClick={() => set((value ?? 0) - 1)}><Icon name="minus" size={20} /></button>
+      <output className={value === undefined ? "blank" : undefined}>{value ?? "–"}</output>
+      <button aria-label={`One more for ${team}`} disabled={value === MAX_GOALS} onClick={() => set(value === undefined ? 1 : value + 1)}><Icon name="plus" size={20} /></button>
     </div>
   );
 }
 
-function Match({ f, state, picks, toggle }: { f: FixtureView } & Props) {
-  const [more, setMore] = useState(false);
-  const id = useId();
-  const home = state.teams[f.h], away = state.teams[f.a];
-  const m: Market = { f, home, away, picks, toggle };
-  const live = !f.done && (f.started || Date.parse(f.ko!) <= state.now);
-  const scored = f.hs !== null && f.as !== null;
-  const extra = picks.filter((p) => p.fixture === f.id && !["1", "X", "2"].includes(p.pick)).length;
+function Tipped({ f }: { f: FixtureView }) {
   return (
-    <article className={`match ${f.done ? "done" : live ? "live" : "next"}`}>
-      <div className="fixture">
-        <span className="team home">{home}<Kit club={f.h} /></span>
-        <div className="middle">
-          {scored ? <strong className="score" aria-label={`${f.hs} to ${f.as}`}><b>{f.hs}</b><i>–</i><b>{f.as}</b></strong> : <time dateTime={f.ko!}>{time(f.ko!)}</time>}
-          {live && <Status tone="live">Live</Status>}
-          {f.done && <span className="ft">Full time</span>}
-        </div>
-        <span className="team away"><Kit club={f.a} />{away}</span>
-      </div>
-      {!f.odds && !live && !f.done && <p className="soon">Bets open ten days before kickoff</p>}
-      {f.odds && (
-        <>
-          <div className="main-odds">
-            <div className="segments" data-n="3"><Odds m={m} pick="1" text="Home" /><Odds m={m} pick="X" text="Draw" /><Odds m={m} pick="2" text="Away" /></div>
-            <button className="more" aria-expanded={more} aria-controls={id} aria-label={`More bets for ${home} v ${away}${extra ? `, ${extra} chosen` : ""}`} onClick={() => setMore(!more)}>
-              <Icon name="down" size={20} /><span>{extra ? `+${extra}` : "More"}</span>
-            </button>
-          </div>
-          <Fold open={more} id={id}>
-            <div className="markets">
-              <Market title="Safer result" m={m} options={[["1X", "Home or draw"], ["12", "No draw"], ["X2", "Away or draw"]]} />
-              <div className="market" role="group" aria-label="Total goals">
-                <h3>Total goals</h3>
-                <div className="segments" data-n="2">{LINES.flatMap((l) => [<Odds key={`O${l}`} m={m} pick={`O${l}`} text={`Over ${l}`} />, <Odds key={`U${l}`} m={m} pick={`U${l}`} text={`Under ${l}`} />])}</div>
-              </div>
-              <Market title="Both teams score" m={m} options={[["BY", "Yes"], ["BN", "No"]]} />
-              <Exact m={m} />
-            </div>
-          </Fold>
-        </>
-      )}
+    <span className="tipped" role="img" aria-label={f.tipped.length ? `Predicted by ${f.tipped.join(", ")}` : "Nobody has predicted yet"}>
+      {PLAYERS.map((p) => <i key={p} style={paint(p)} className={f.tipped.includes(p) ? "in" : undefined} />)}
+    </span>
+  );
+}
+
+function Open({ f, state, setTip, setBanker, fixed }: { f: FixtureView; fixed: boolean } & Props) {
+  const home = state.teams[f.h], away = state.teams[f.a], tip = f.tips[state.me];
+  // The first tap starts from nil-nil, so one tap on a team means "1-0 to them".
+  const set = (side: "h" | "a") => (n: number) => setTip(f.id, side === "h" ? n : tip?.h ?? 0, side === "a" ? n : tip?.a ?? 0);
+  return (
+    <article className={`match ${tip ? "set" : ""}`}>
+      <header>
+        <time dateTime={f.ko!}>{time(f.ko!)}</time>
+        <Tipped f={f} />
+        <button className="banker" aria-pressed={!!tip?.banker} disabled={!tip || fixed} onClick={() => setBanker(f.id)}
+          aria-label={`Banker for ${home} v ${away}, scores times ${BANKER}`}><Icon name="feather" size={16} />Banker</button>
+      </header>
+      <div className="side"><Kit club={f.h} /><span>{home}</span><Stepper team={home} value={tip?.h} set={set("h")} /></div>
+      <div className="side"><Kit club={f.a} /><span>{away}</span><Stepper team={away} value={tip?.a} set={set("a")} /></div>
     </article>
   );
 }
 
-function Exact({ m }: { m: Market }) {
-  const [s, setS] = useState([1, 1]);
-  const step = (i: number, d: number) => setS(s.map((v, j) => (j === i ? Math.max(0, Math.min(MAX_SCORE, v + d)) : v)));
+const WORD = { exact: "Exact score", margin: "Goal difference", result: "Right result", miss: "Missed" };
+
+function Closed({ f, state }: { f: FixtureView; state: GameState }) {
+  const home = state.teams[f.h], away = state.teams[f.a], mine: TipView | undefined = f.tips[state.me];
+  const scored = f.hs !== null && f.as !== null;
   return (
-    <div className="market" role="group" aria-label="Exact score">
-      <h3>Exact score</h3>
-      <div className="segments" data-n="3">
-        {[m.home, m.away].map((t, i) => (
-          <div key={t} className="stepper" role="group" aria-label={`${t} goals`}>
-            <button aria-label={`Fewer goals for ${t}`} disabled={s[i] === 0} onClick={() => step(i, -1)}><Icon name="minus" size={20} /></button>
-            <output>{s[i]}</output>
-            <button aria-label={`More goals for ${t}`} disabled={s[i] === MAX_SCORE} onClick={() => step(i, 1)}><Icon name="plus" size={20} /></button>
-          </div>
-        ))}
-        <Odds m={m} pick={`CS${s[0]}-${s[1]}`} text={`${s[0]}–${s[1]}`} />
-      </div>
-    </div>
+    <article className={`match ${f.done ? "done" : "live"}`}>
+      <header>
+        {f.done ? <span className="state">Full time</span> : <span className="state on">{scored ? "Live" : "Kicked off"}</span>}
+        {mine?.grade && <span className={`verdict ${mine.grade}`}>{WORD[mine.grade]}<b>+{mine.pts}</b></span>}
+        {!mine && <span className="verdict miss">No prediction</span>}
+      </header>
+      <div className="side"><Kit club={f.h} /><span>{home}</span><b className="goals">{scored ? f.hs : "–"}</b></div>
+      <div className="side"><Kit club={f.a} /><span>{away}</span><b className="goals">{scored ? f.as : "–"}</b></div>
+      <ul className="tips" aria-label="Everyone's predictions">
+        {PLAYERS.map((p) => {
+          const t = f.tips[p];
+          return (
+            <li key={p} style={paint(p)} className={t?.grade ?? "none"}>
+              <span>{p === state.me ? "You" : p}</span>
+              <b>{t ? `${t.h}–${t.a}` : "–"}{t?.banker && <Icon name="feather" size={13} />}</b>
+              {t?.pts != null && <em aria-label={pts(t.pts)}>{t.pts}</em>}
+            </li>
+          );
+        })}
+      </ul>
+    </article>
   );
 }
