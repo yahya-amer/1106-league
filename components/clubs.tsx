@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 
-// A slim post in each club's two colours, standing either side of the score.
+// A small round badge in each club's two colours.
 const KIT: Record<string, [string, string]> = {
   ARS: ["#D8232F", "#F4F4F4"], AVL: ["#7A1F45", "#95BFE5"], BOU: ["#D2242B", "#16181A"], BRE: ["#F4F4F4", "#D8232F"],
   BHA: ["#1E63B8", "#F4F4F4"], CHE: ["#1F4FA8", "#1F4FA8"], COV: ["#7CC4EC", "#7CC4EC"], CRY: ["#C4263A", "#27549B"],
@@ -15,8 +15,8 @@ const CRESTS: string[] = [];
 export function Kit({ club }: { club: string }) {
   const [missing, setMissing] = useState(false);
   if (CRESTS.includes(club) && !missing) {
-    return <img className="crest" src={`/crests/${club}.svg`} alt="" width={26} height={26} onError={() => setMissing(true)} />;
+    return <img className="crest" src={`/crests/${club}.svg`} alt="" width={24} height={24} onError={() => setMissing(true)} />;
   }
-  const [a, b] = KIT[club] ?? ["#60777d", "#33454b"];
-  return <i className="kit" aria-hidden="true" style={{ background: `linear-gradient(${a} 50%, ${b} 50%)` }} />;
+  const [a, b] = KIT[club] ?? ["#8C7A96", "#4A2468"];
+  return <i className="kit" aria-hidden="true" style={{ background: `linear-gradient(135deg, ${a} 50%, ${b} 50%)` }} />;
 }

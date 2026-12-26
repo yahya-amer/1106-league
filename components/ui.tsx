@@ -3,7 +3,7 @@ import { useId, useState } from "react";
 
 const PATHS = {
   matches: <><rect x="3.5" y="5" width="17" height="14" rx="2.5" /><path d="M12 5v14" /><circle cx="12" cy="12" r="2.6" /></>,
-  bets: <><path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5v2.2a2.4 2.4 0 0 0 0 4.6v2.2a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.500v-2.200a2.4 2.4 0 0 0 0-4.600z" /><path d="M14.5 9.500v5" /></>,
+  star: <path d="m12 4.2 2.4 4.9 5.4.8-3.9 3.800.900 5.400-4.800-2.600-4.800 2.600.900-5.400-3.900-3.800 5.400-.800z" />,
   table: <><path d="M4 19.500v-6h5v6M9.5 19.500v-14h5v14M15 19.500v-9h5v9" /></>,
   left: <path d="m14.5 6-6 6 6 6" />,
   right: <path d="m9.5 6 6 6-6 6" />,
@@ -44,16 +44,6 @@ export function Field({ label, hint, error, secret, ...input }: FieldProps) {
   );
 }
 
-export type Tone = "open" | "live" | "won" | "lost" | "void";
-export function Status({ tone, children }: { tone: Tone; children: React.ReactNode }) {
-  return <span className={`status ${tone}`}>{tone === "won" && <Icon name="check" size={16} />}{children}</span>;
-}
-
-/** Content that slides open. Stays in the page so it can also slide shut. */
-export function Fold({ open, id, children }: { open: boolean; id?: string; children: React.ReactNode }) {
-  return <div className="fold" id={id} data-open={open} inert={!open}><div>{children}</div></div>;
-}
-
 export function Notice({ tone, children }: { tone: "error" | "success"; children: React.ReactNode }) {
   return <p className={`notice ${tone}`} role={tone === "error" ? "alert" : "status"}><Icon name={tone === "error" ? "alert" : "check"} size={20} /><span>{children}</span></p>;
 }
@@ -66,12 +56,12 @@ export function Fault({ title, text, children }: { title: string; text: string; 
   return <main className="fault"><Icon name="alert" size={24} /><h1>{title}</h1><p>{text}</p>{children}</main>;
 }
 
-/** The outline of the Matches page: gameweek, then fixtures. */
+/** The outline of the Predict page: gameweek, then match cards. */
 export function Skeleton() {
   return (
     <div className="skeleton" role="status" aria-label="Loading the matches">
-      <div><i style={{ width: 74, height: 58 }} /><i style={{ width: 132, height: 38 }} /></div>
-      {[0, 1, 2, 3].map((k) => <div key={k} className="row"><i style={{ width: "72%", height: 20 }} /><i style={{ width: "100%", height: 54 }} /></div>)}
+      <i style={{ width: 180, height: 44 }} />
+      {[0, 1, 2, 3].map((k) => <i key={k} style={{ width: "100%", height: 132 }} />)}
     </div>
   );
 }

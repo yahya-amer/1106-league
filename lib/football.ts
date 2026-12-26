@@ -1,9 +1,7 @@
-import { fit, type Expected } from "./odds.ts";
 import { store } from "./store.ts";
-import type { Fixture, Pick, Season } from "./types.ts";
+import type { Fixture, Season } from "./types.ts";
 
 const FPL = process.env.FPL_BASE_URL || "https://fantasy.premierleague.com/api";
-const ODDS = process.env.ODDS_BASE_URL || "https://api.the-odds-api.com/v4";
 
 export class FeedError extends Error {}
 
@@ -75,74 +73,5 @@ export async function getSeason(): Promise<Season> {
     console.error("Fixture feed failed:", e);
     if (old) return old;
     throw new FeedError("The Premier League fixture feed isn't answering. Try again in a minute.");
-  }
-}
-
-// ---- real bookmaker prices (optional) ----
-
-export type Book = { at: number; by: Record<string, { book: Record<Pick, number>; e: Expected }> };
-type OddsEvent = {
-  home_team: string; away_team: string;
-  bookmakers: { markets: { key: string; outcomes: { name: string; price: number; point?: number }[] }[] }[];
-};
-
-const ALIAS: [string, string][] = [
-  ["manchestercity", "mancity"], ["manchesterunited", "manutd"], ["tottenham", "spurs"],
-  ["nottingham", "nottm"], ["wolverhampton", "wolves"],
-];
-const plain = (n: string) => {
-  let x = n.toLowerCase().replace(/^afc /, "").replace(/[^a-z]/g, "");
-  for (const [from, to] of ALIAS) if (x.startsWith(from)) x = to + x.slice(from.length);
-  return x;
-};
-export function clubCode(name: string, teams: Season["teams"]): string | undefined {
-  const x = plain(name);
-  return Object.keys(teams).find((c) => {
-    const t = plain(teams[c].name);
-    return x.startsWith(t) || t.startsWith(x);
-  });
-}
-
-const median = (xs: number[]) => {
-  const s = [...xs].sort((a, b) => a - b), m = s.length >> 1;
-  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
-};
-
-export function readBook(events: OddsEvent[], teams: Season["teams"]): Book["by"] {
-  const out: Book["by"] = {};
-  for (const ev of events) {
-    const h = clubCode(ev.home_team, teams), a = clubCode(ev.away_team, teams);
-    if (!h || !a) continue;
-    const seen: Record<Pick, number[]> = {};
-    for (const b of ev.bookmakers) for (const m of b.markets) for (const o of m.outcomes) {
-      const pick = m.key === "h2h" ? (o.name === ev.home_team ? "1" : o.name === ev.away_team ? "2" : "X")
-        : m.key === "totals" && o.point === 2.5 ? (o.name === "Over" ? "O2.5" : "U2.5") : null;
-      if (pick && o.price > 1) (seen[pick] ??= []).push(o.price);
-    }
-    if (!seen["1"] || !seen.X || !seen["2"]) continue;
-    const book = Object.fromEntries(Object.entries(seen).map(([k, v]) => [k, median(v)]));
-    out[`${h}-${a}`] = { book, e: fit(book) };
-  }
-  return out;
-}
-
-/** Two credits per call, at most every four hours: under 400 of the 500 free credits a month. */
-export async function getBook(season: Season): Promise<Book | null> {
-  const key = process.env.ODDS_API_KEY;
-  if (!key) return null;
-  const s = store();
-  const old = await s.get<Book>("book");
-  const usable = old && Date.now() - old.at < 36 * 3600e3 ? old : null;
-  if (old && Date.now() - old.at < 4 * 3600e3) return old;
-  if (!(await s.set("lock:book", 1, { nx: true, ex: 900 }))) return usable;
-  try {
-    const events = await json<OddsEvent[]>(
-      `${ODDS}/sports/soccer_epl/odds?regions=uk&markets=h2h,totals&oddsFormat=decimal&apiKey=${encodeURIComponent(key)}`);
-    const fresh = { at: Date.now(), by: readBook(events, season.teams) };
-    await s.set("book", fresh);
-    return fresh;
-  } catch (e) {
-    console.error("Odds feed failed:", e instanceof Error ? e.message : e);
-    return usable;
   }
 }
