@@ -1,28 +1,28 @@
 /* Every colour, size and curve in the app comes from here. */
 :root {
-  /* surfaces: near-black, stepping up through dark teal */
-  --bg: #070b0c;
-  --bg-top: #0c1619;
-  --surface-1: #0f1719;
-  --surface-2: #172226;
-  --surface-3: #22333a;
-  --line: #1e2b2f;
-  --line-strong: #60777d;
+  /* surfaces: soft warm charcoal, stepping up gently; nothing pure black or pure white */
+  --bg: #15161a;
+  --bg-top: #1b1d21;
+  --surface-1: #1c1e22;
+  --surface-2: #25282d;
+  --surface-3: #32363c;
+  --line: #2b2e33;
+  --line-strong: #6f747b;
 
   /* text */
-  --text: #f2f5f4;
-  --text-2: #b8c7c9;
-  --text-3: #a0b2b5;
+  --text: #e7e4dd;
+  --text-2: #b5b2ab;
+  --text-3: #9d9a93;
 
   /* meaning */
-  --gold: #f0c768;
-  --gold-ink: #1a1002;
-  --danger: #ffb796;
-  --danger-surface: #2b1810;
-  --live: #ff8a6b;
+  --gold: #d8b873;
+  --gold-ink: #211808;
+  --danger: #e6a68f;
+  --danger-surface: #32221c;
+  --live: #e58f76;
 
   /* washes, mixed only from the brand colours */
-  --warm: color-mix(in srgb, var(--gold) 17%, transparent);
+  --warm: color-mix(in srgb, var(--gold) 12%, transparent);
   --rise: linear-gradient(180deg, var(--surface-2), var(--surface-1));
 
   /* the current player, set on the app root; --c is any player, set where it's used */
@@ -50,7 +50,7 @@
   --r1: 6px; --r2: 10px; --r3: 16px; --r4: 22px;
 
   /* depth */
-  --shadow-float: 0 1px 0 rgb(255 255 255 / .05) inset, 0 12px 28px rgb(0 0 0 / .5);
+  --shadow-float: 0 1px 0 rgb(255 255 255 / .05) inset, 0 12px 28px rgb(0 0 0 / .38);
 
   /* motion */
   --fast: 140ms;
